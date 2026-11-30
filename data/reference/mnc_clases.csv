@@ -1,0 +1,26 @@
+temporada,valor,clase_inta,color,es_cultivo,cultivos_etl
+verano,10,Maíz,#0042ff,true,maiz
+verano,11,Soja,#339820,true,soja
+verano,12,Girasol,#a41de2,true,girasol
+verano,13,Poroto,#f022db,true,poroto
+verano,14,Caña de azúcar,#fcc1b3,true,
+verano,15,Algodón,#b7b9bd,true,algodon
+verano,16,Maní,#fbff05,true,mani
+verano,17,Arroz,#1d1e33,true,arroz
+verano,18,Sorgo,#1e0f6b,true,sorgo
+verano,19,Girasol-CV,#a32102,true,girasol
+verano,21,Barbecho,#646b63,false,
+verano,22,No agrícola,#e6f0c2,false,
+verano,26,Papa,#ff5050,true,papa
+verano,28,Verdeo de Sorgo,#6699ff,true,
+verano,30,Tabaco,#009688,true,
+verano,31,Máscara,#000000,false,
+invierno,6,Garbanzo,#ec7d74,true,garbanzo
+invierno,16,Cereales de invierno,#42f4ce,true,trigo|cebada|avena|centeno
+invierno,17,Otros cultivos,#ff8000,true,
+invierno,18,Barbecho,#646b63,false,
+invierno,19,Caña de azúcar,#fcc1b3,true,
+invierno,20,No agrícola,#e6f0c2,false,
+invierno,24,Arveja,#d54b01,true,
+invierno,25,Máscara,#000000,false,
+invierno,26,Papa,#ff5050,true,papa

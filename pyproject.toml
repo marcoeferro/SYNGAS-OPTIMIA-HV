@@ -63,6 +63,10 @@ dashboard = [
     "streamlit>=1.32",
     "plotly>=5.18",
 ]
+# Mapa Nacional de Cultivos (INTA): scripts/mapa_cultivos.py lee los GeoTIFF.
+mapas = [
+    "rasterio>=1.3",
+]
 dev = [
     # El dashboard tiene tests (tests/test_dashboard.py).
     "streamlit>=1.32",
