@@ -25,7 +25,7 @@ fecha de los archivos cambió.
 - El cartel aparece cuando el ETL no publicó resultados en las últimas 48
   horas (`DATOS_VIEJOS_HORAS`).
 - Ver la fecha en **Inicio → Archivos de datos**.
-- Si es vieja, revisar que el scheduler esté corriendo
+- Si es vieja, revisar que `etl_worker` esté corriendo
   (`docker compose ps`) y el log (`logs/pipeline.log`).
 - Si el ETL corrió con `--estricto` y hubo alertas, no publica datos
   nuevos a propósito: revisar las alertas en el log.
@@ -95,10 +95,12 @@ powershell -ExecutionPolicy Bypass -File .\scripts\Run-Etl.ps1
 
 ### El ETL programado no corre a la hora esperada
 
-- El horario de Ofelia lleva **segundos al principio** (6 campos):
-  `0 0 6 * * *` es 06:00. Con 5 campos (`0 6 * * *`) se interpreta mal.
+- `config/crontab` usa cron estándar de **5 campos**: `0 6 * * *` es 06:00.
+  Para validarlo: `docker compose run --rm --no-deps etl_worker supercronic -test config/crontab`.
 - La hora es la de `TZ` (por defecto Buenos Aires).
-- Después de editar `config/schedule.ini`: `docker compose restart scheduler`.
+- Después de editar `config/crontab`: `docker compose restart etl_worker`.
+- `docker logs biomasa_etl_worker` muestra cuándo supercronic programó la
+  próxima corrida y si alguna falló.
 
 ### El disco se llena
 

@@ -10,7 +10,7 @@ Un programa en Python (**ETL**: extraer, transformar, cargar) descarga
 datos públicos, calcula biomasa, energía y dinero, y guarda los resultados
 en archivos; un **dashboard** web (Streamlit) lee esos archivos y los
 muestra. Los dos corren en contenedores Docker y un programador de tareas
-(Ofelia) ejecuta el ETL una vez por semana.
+(supercronic) ejecuta el ETL una vez por semana.
 
 ## Diagrama
 
@@ -77,8 +77,8 @@ graph TB
 | Dashboard | `dashboard/` | `app.py` (navegación), `vistas/` (una página por archivo), `data_loader.py` (lectura y caché), `charts.py` (gráficos y mapas), `geo/` (límites GADM 4.1). |
 | Notebook | `notebooks/main.ipynb` | Análisis exploratorio y verificación de los cálculos. No es parte de la operación diaria. |
 | Tests | `tests/` | Pruebas automáticas del código (ver [tests y controles](../06_calidad/tests_y_controles.md)). |
-| Configuración | `config/` | Rutas (`paths.yaml`), logging (`logging.yml`), horario del ETL (`schedule.ini`). |
-| Contenedores | `Dockerfile`, `docker-compose.yml` | Imagen única para ETL y dashboard; servicios worker, scheduler y dashboard. |
+| Configuración | `config/` | Rutas (`paths.yaml`), logging (`logging.yml`), horario del ETL (`crontab`). |
+| Contenedores | `Dockerfile`, `docker-compose.yml` | Imagen única para ETL y dashboard; servicios worker (con el cron) y dashboard. |
 | Scripts | `scripts/*.ps1`, `Makefile` | Atajos para Windows (PowerShell) y Linux/Mac (make). |
 
 ## Decisiones de diseño
@@ -107,4 +107,4 @@ graph TB
 | Descargas y documentos | httpx, BeautifulSoup, pypdf, openpyxl, xlrd |
 | Dashboard | Streamlit, Plotly |
 | Calidad | pytest, ruff, GitHub Actions |
-| Operación | Docker, Docker Compose, Ofelia (cron) |
+| Operación | Docker, Docker Compose, supercronic (cron) |

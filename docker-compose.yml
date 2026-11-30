@@ -2,10 +2,12 @@
 # Orquestación de servicios del proyecto Biomasa Residual
 # =============================================================
 # Servicios:
-#   - etl_worker:   Contenedor permanente donde Ofelia ejecuta el ETL.
+#   - etl_worker:   supercronic lee config/crontab y corre el ETL acá adentro.
 #   - etl_pipeline: Job one-shot manual (docker compose --profile etl run ...).
-#   - scheduler:    Ofelia lee config/schedule.ini y dispara el ETL.
 #   - dashboard:    Streamlit sobre los Parquet.
+#
+# Al actualizar desde la versión con Ofelia, el contenedor biomasa_scheduler
+# queda huérfano: docker compose up -d --build --remove-orphans
 #
 # Arranque típico (Windows / Linux / macOS, sin Make):
 #   docker compose up -d --build
@@ -23,7 +25,7 @@
 
 services:
   # -----------------------------------------------------------
-  # Worker ETL (permanece vivo; el scheduler ejecuta comandos aquí)
+  # Worker ETL: supercronic (cron) corre el ETL según config/crontab
   # -----------------------------------------------------------
   etl_worker:
     build:
@@ -32,18 +34,17 @@ services:
     image: etl-biomasa:latest
     container_name: biomasa_etl_worker
     user: "${ETL_UID:-1000}:${ETL_GID:-1000}"
-    command: ["sleep", "infinity"]
+    # supercronic es el proceso principal: la salida del ETL (JSON, una
+    # línea por evento) pasa tal cual a "docker logs biomasa_etl_worker",
+    # en el momento y con su nivel (-passthrough-logs). Sus propios avisos
+    # (inicio, fin, corrida fallida) también salen en JSON (-json).
+    command: ["supercronic", "-json", "-passthrough-logs", "/app/config/crontab"]
     volumes:
       - ./data:/app/data
       - ./config:/app/config:ro
       - ./logs:/app/logs
     environment:
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
-      # Logs JSON (etl/logging_setup.py). Ofelia hace exec y se queda con la
-      # salida del comando hasta que termina; escribiendo en la salida del
-      # proceso principal (PID 1) cada línea sale en "docker logs
-      # biomasa_etl_worker" en el momento, con su hora y su nivel.
-      - LOG_STREAM=/proc/1/fd/1
       - APP_ENV=${APP_ENV:-production}
       - TZ=${TZ:-America/Argentina/Buenos_Aires}
       # Avisos de fallas y alertas (opcionales, ver docs/04_arquitectura/despliegue.md)
@@ -51,7 +52,7 @@ services:
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
       - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
       - NOTIFY_ON_SUCCESS=${NOTIFY_ON_SUCCESS:-}
-    # El ETL corre acá adentro (Ofelia hace exec): el límite incluye la corrida.
+    # El ETL corre acá adentro: el límite incluye la corrida.
     mem_limit: 2g
     restart: unless-stopped
 
@@ -82,24 +83,6 @@ services:
       - etl
     mem_limit: 2g
     restart: "no"
-
-  # -----------------------------------------------------------
-  # Scheduler (Ofelia): cron configurado en config/schedule.ini
-  # -----------------------------------------------------------
-  scheduler:
-    # Versión fija (0.3.22) y digest: el planificador no cambia sin aviso.
-    image: mcuadros/ofelia:0.3.22@sha256:efcbe2c5cf658a25de6443c1462d653f9cc03791d642e01fc6c638a00f97e492
-    container_name: biomasa_scheduler
-    depends_on:
-      - etl_worker
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./config/schedule.ini:/etc/ofelia/config.ini:ro
-    command: ["daemon", "--config=/etc/ofelia/config.ini"]
-    environment:
-      - TZ=${TZ:-America/Argentina/Buenos_Aires}
-    mem_limit: 64m
-    restart: unless-stopped
 
   # -----------------------------------------------------------
   # Dashboard Streamlit

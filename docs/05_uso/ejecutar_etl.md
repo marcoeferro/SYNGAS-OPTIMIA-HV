@@ -125,8 +125,9 @@ Cada línea es un objeto JSON (`etl/logging_setup.py`):
 
 - Archivo: `logs/pipeline.log` (JSON, nivel DEBUG; rota a los 10 MB, guarda 5 anteriores).
 - En Docker, las corridas programadas salen en `docker logs biomasa_etl_worker`
-  línea por línea, a medida que ocurren (`LOG_STREAM=/proc/1/fd/1`). En
-  `biomasa_scheduler` queda solo el inicio y el fin de cada corrida (Ofelia).
+  línea por línea, a medida que ocurren: supercronic pasa la salida del ETL
+  tal cual. Sus propios avisos (inicio y fin de cada corrida, corrida
+  fallida) también son JSON, con `level`.
 - En Grafana: `{container="biomasa_etl_worker"} | json | trace_id="..."`
   muestra una corrida completa; `| json | request_id="..."`, un pedido.
 - Variables: `LOG_LEVEL` (nivel de la consola; `DEBUG` para ver cada pedido),
