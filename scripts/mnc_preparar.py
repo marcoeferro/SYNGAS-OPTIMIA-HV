@@ -17,6 +17,7 @@ import logging
 import math
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -30,7 +31,8 @@ try:
 except ImportError:  # pragma: no cover
     sys.exit("Falta rasterio: pip install -e '.[mapas]'")
 
-from mnc_comun import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from dashboard.mnc import (  # noqa: E402
     BLOQUE,
     DIR_MNC,
     GEO_DEPT,
@@ -45,6 +47,10 @@ from mnc_comun import (
     leer_geojson,
     separar,
 )
+
+for _flujo in (sys.stdout, sys.stderr):  # consola de Windows (cp1252) al redirigir
+    if hasattr(_flujo, "reconfigure"):
+        _flujo.reconfigure(encoding="utf-8")
 
 logging.getLogger("streamlit").setLevel(logging.ERROR)
 FILAS = 64 * BLOQUE  # filas por franja (múltiplo del bloque)
