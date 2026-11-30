@@ -22,6 +22,7 @@ económico a las tarifas eléctricas vigentes de cada distribuidora.
 | Página | Contenido |
 |--------|-----------|
 | **Resumen** | Indicadores y mapas por provincia y departamento; se puede ver biomasa, energía o dinero |
+| **Provincias** | La historia de una provincia: cuánto rastrojo deja, qué cultivos lo aportan, en qué departamentos se concentra, cómo evolucionó y dónde están los lotes (mapa de INTA) |
 | **Energía** | Energía generable, equipos PP30 equivalentes, autoconsumo e inyección |
 | **Dinero** | Beneficio bruto, tarifas por distribuidora e historial de tarifas |
 | **Exploración** | Filtros cruzados, series por campaña y tabla descargable |
@@ -40,9 +41,11 @@ pelletizar) y transportar el rastrojo. Es un **potencial técnico**: el PP30
 está aprobado por el fabricante para chips de madera, cáscaras y marlo; el
 rastrojo requeriría acondicionamiento y ensayos.
 
-En **⚙️ Supuestos del cálculo** (barra lateral) se puede cambiar el
-autoconsumo, el escenario de inyección, el consumo específico y la fracción
-de rastrojo que se retira.
+En las páginas que muestran energía o dinero, la barra lateral tiene
+**Supuestos de energía y dinero → ⚙️ Ajustar supuestos**: autoconsumo,
+escenario de inyección, consumo específico y fracción de rastrojo que se
+retira. El cambio vale para todas esas páginas; la superficie, la producción
+y la biomasa no dependen de esos supuestos.
 """
 )
 
