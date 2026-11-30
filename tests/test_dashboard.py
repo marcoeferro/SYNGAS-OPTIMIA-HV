@@ -104,3 +104,59 @@ def test_consumo_especifico_y_fraccion_recuperable_escalan_la_energia() -> None:
     assert out[dl.COL_KWH].iloc[0] == pytest.approx(1000 * 0.3 / 0.5 / 1.1)
     assert out[dl.COL_RECUPERABLE].iloc[0] == pytest.approx(0.6)
     assert out[dl.COL_EQUIPOS].iloc[0] == pytest.approx(0.01 * 0.6 / 1.1)
+
+
+# --- Mapa Nacional de Cultivos (INTA) y vista Provincias ---------------------------------
+def test_catalogo_inta_vincula_cultivos_del_etl() -> None:
+    from dashboard import mnc
+
+    cat = mnc.leer_catalogo()
+    paneles, sin_clase = mnc.seleccionar(cat, {"soja", "trigo", "colza"})
+    clases = {t: set(e["clase_inta"]) for t, e in paneles}
+    assert clases == {"verano": {"Soja"}, "invierno": {"Cereales de invierno"}}
+    assert sin_clase == {"colza"}  # INTA no mapea colza
+
+
+def test_catalogo_inta_acepta_clases_sin_datos_propios() -> None:
+    from dashboard import mnc
+
+    paneles, sin_clase = mnc.seleccionar(mnc.leer_catalogo(), {mnc.norm_key("Caña de azúcar")})
+    assert {t for t, _ in paneles} == {"verano", "invierno"}
+    assert not sin_clase
+
+
+def test_vista_provincias_sin_errores() -> None:
+    from streamlit.testing.v1 import AppTest
+
+    if not dl.PATH_POTENCIAL.exists() or not dl.CANDIDATE_BIOMASA[0].exists():
+        pytest.skip("sin artefactos del ETL")
+    for modo in ("Promedio anual", "Una campaña"):
+        at = AppTest.from_file(str(dl.PROJECT_ROOT / "dashboard/vistas/provincias.py"),
+                               default_timeout=180)
+        at.session_state["prov_modo"] = modo
+        at.run()
+        assert not at.exception, at.exception[0].value
+        assert at.title[0].value == "Provincias"
+
+
+@pytest.mark.parametrize("pagina", ["inicio", "resumen", "energia", "dinero", "exploracion",
+                                    "auditoria"])
+def test_paginas_sin_errores(pagina: str) -> None:
+    from streamlit.testing.v1 import AppTest
+
+    if not dl.PATH_POTENCIAL.exists() or not dl.CANDIDATE_BIOMASA[0].exists():
+        pytest.skip("sin artefactos del ETL")
+    at = AppTest.from_file(str(dl.PROJECT_ROOT / f"dashboard/vistas/{pagina}.py"),
+                           default_timeout=180)
+    at.run()
+    assert not at.exception, at.exception[0].value
+
+
+def test_colores_de_cultivo_fijos_y_sin_repetir() -> None:
+    from dashboard import estilo
+
+    a = estilo.colores_cultivos(["soja", "arroz", "maiz", estilo.OTROS])
+    b = estilo.colores_cultivos(["maiz", "soja"])
+    assert a["soja"] == b["soja"] and a["maiz"] == b["maiz"]  # el color sigue al cultivo
+    assert a[estilo.OTROS] == estilo.GRIS
+    assert len({a["soja"], a["arroz"], a["maiz"]}) == 3       # arroz toma un tono libre

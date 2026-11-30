@@ -1,0 +1,12 @@
+# Tema del dashboard. Los colores de los gráficos (dashboard/estilo.py) están
+# validados contra esta superficie clara; por eso el tema no sigue al del sistema.
+[theme]
+base = "light"
+primaryColor = "#2a78d6"
+backgroundColor = "#fcfcfb"
+secondaryBackgroundColor = "#f3f2ee"
+textColor = "#0b0b0b"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false

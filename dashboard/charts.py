@@ -97,3 +97,50 @@ def stacked_hbar(
         margin={"l": 10, "r": 10, "t": 40, "b": 40}, bargap=0.25,
     )
     return fig
+
+
+def categorical_choropleth(
+    data: pd.DataFrame,
+    geo: dict,
+    level: str,
+    loc_col: str,
+    cat_col: str,
+    colors: dict[str, str],
+    hover_name_col: str,
+    title: str,
+    hover_text_col: str | None = None,
+) -> go.Figure:
+    """
+    Mapa de categorías (p. ej. cultivo dominante): un color por categoría.
+
+    Como ``choropleth``, dibuja primero todos los polígonos en gris neutro
+    para que los que no tienen dato no desaparezcan.
+    """
+    names = geo_names(geo, level)
+    fig = go.Figure()
+    fig.add_trace(go.Choropleth(
+        geojson=geo, featureidkey="id",
+        locations=names["id"], z=[0] * len(names),
+        colorscale=[[0, NEUTRO], [1, NEUTRO]], showscale=False,
+        marker_line_color=BORDE, marker_line_width=0.6,
+        text=names["nombre"], hovertemplate="%{text}<br>Sin dato<extra></extra>",
+        showlegend=False,
+    ))
+    orden = data[cat_col].value_counts().index
+    for cat in orden:
+        d = data[data[cat_col] == cat]
+        color = colors.get(cat, "#8e8e8e")
+        texto = d[hover_text_col] if hover_text_col else d[hover_name_col]
+        fig.add_trace(go.Choropleth(
+            geojson=geo, featureidkey="id", locations=d[loc_col], z=[1] * len(d),
+            colorscale=[[0, color], [1, color]], showscale=False,
+            marker_line_color=BORDE, marker_line_width=0.6,
+            text=texto, hovertemplate="%{text}<extra></extra>",
+            name=f"{cat} ({len(d)})", showlegend=True,
+        ))
+    fig.update_geos(fitbounds="locations", visible=False)
+    fig.update_layout(
+        title=title, height=MAP_HEIGHT, margin={"l": 0, "r": 0, "t": 40, "b": 0},
+        geo={"bgcolor": "rgba(0,0,0,0)"}, legend={"title": {"text": "Cultivo (departamentos)"}},
+    )
+    return fig
