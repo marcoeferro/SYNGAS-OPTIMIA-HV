@@ -30,6 +30,8 @@ help:
 	@echo "  Ejecución local"
 	@echo "    etl                  Ejecuta el pipeline ETL"
 	@echo "    dashboard            Levanta Streamlit en modo desarrollo"
+	@echo "    mnc                  Arma el almacén del Mapa Nacional de Cultivos (INTA)"
+	@echo "    mapas                Mapas de cultivos con datos propios + capas GIS"
 	@echo ""
 	@echo "  Calidad"
 	@echo "    test                 Corre la suite completa de tests"
@@ -71,6 +73,14 @@ etl:
 
 dashboard:
 	streamlit run dashboard/app.py --server.port=$(DASHBOARD_PORT)
+
+# Requiere el extra [mapas] (rasterio). Descarga ~370 MB de Zenodo la primera vez.
+mnc:
+	$(PYTHON) scripts/mnc_preparar.py
+
+mapas:
+	$(PYTHON) scripts/mapa_cultivos.py
+	$(PYTHON) scripts/mapa_cultivos_propio.py
 
 # =============================================================
 # Calidad
