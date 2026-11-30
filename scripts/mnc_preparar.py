@@ -28,8 +28,9 @@ try:
     from rasterio.features import rasterize
     from rasterio.transform import Affine
     from rasterio.windows import Window
-except ImportError:  # pragma: no cover
-    sys.exit("Falta rasterio: pip install -e '.[mapas]'")
+except ImportError as error:  # pragma: no cover
+    sys.exit(f"No se pudo importar rasterio ({error}). Instalar el extra [dashboard] "
+             "(pip install -e '.[dashboard]'); en Docker, reconstruir la imagen.")
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dashboard.mnc import (  # noqa: E402

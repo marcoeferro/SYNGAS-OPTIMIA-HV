@@ -38,6 +38,10 @@ LABEL project=etl-biomasa
 
 WORKDIR /app
 
+# libexpat1: la necesita GDAL dentro de las ruedas de rasterio (mapa de INTA en
+# el dashboard y scripts/mnc_preparar.py); python:3.11-slim no la trae.
+RUN apt-get update && apt-get install -y --no-install-recommends libexpat1     && rm -rf /var/lib/apt/lists/*
+
 RUN useradd -m -u 1000 appuser \
     && mkdir -p /app/data /app/logs \
     && chown -R appuser:appuser /app

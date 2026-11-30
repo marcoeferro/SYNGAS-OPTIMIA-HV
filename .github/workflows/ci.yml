@@ -84,7 +84,7 @@ jobs:
         if: steps.cambios.outputs.construir == 'true'
         run: |
           docker run --rm etl-biomasa:ci python -c "import etl.pipelines.run_etl, etl.transformers.data_checks; print('ETL ok')"
-          docker run --rm etl-biomasa:ci python -c "import streamlit, dashboard.data_loader; print('dashboard ok')"
+          docker run --rm etl-biomasa:ci python -c "import streamlit, dashboard.data_loader, rasterio; print('dashboard ok')"
           docker run --rm -v "$PWD/config:/app/config:ro" etl-biomasa:ci supercronic -test /app/config/crontab
 
   automerge:
