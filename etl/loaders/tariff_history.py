@@ -11,8 +11,15 @@ permite:
 - Evitar reprocesar o duplicar documentos ya registrados (la clave de
   deduplicación es ``(distribuidora, sha256)``).
 
-Se usa CSV (y no Parquet) para que el historial sea legible y
-versionable en git con diffs claros.
+Se usa CSV (y no Parquet) para que el historial sea legible.
+
+El historial vivo (``tarifas_historial.csv``) NO está en git: lo escribe
+cada corrida del ETL, y si estuviera versionado chocaría con los commits
+que lo traen y frenaría el deploy en el servidor. En git va la semilla
+(``tarifas_historial.semilla.csv``): mientras no exista el historial vivo
+se lee la semilla, y la primera corrida que agrega filas escribe el vivo
+con la semilla más lo nuevo. Para actualizar la semilla, copiar el vivo
+encima y commitear.
 """
 
 from __future__ import annotations
@@ -26,6 +33,7 @@ import pandas as pd
 logger = logging.getLogger(__name__)
 
 HISTORY_FILENAME: Final[str] = "tarifas_historial.csv"
+SEED_FILENAME: Final[str] = "tarifas_historial.semilla.csv"
 HISTORY_COLUMNS: Final[list[str]] = [
     "distribuidora",
     "vigencia",
@@ -45,13 +53,29 @@ DEDUP_KEY: Final[list[str]] = ["distribuidora", "sha256"]
 
 
 def history_path(reference_dir: Path | str) -> Path:
-    """Ruta del CSV de historial dentro de ``data/reference``."""
+    """Ruta del CSV de historial vivo (fuera de git) dentro de ``data/reference``."""
     return Path(reference_dir) / HISTORY_FILENAME
+
+
+def history_source(reference_dir: Path | str) -> Path | None:
+    """
+    CSV del que se lee el historial: el vivo si existe; si no, la semilla.
+
+    Returns:
+        La ruta, o ``None`` si no hay ninguno de los dos.
+    """
+    for name in (HISTORY_FILENAME, SEED_FILENAME):
+        path = Path(reference_dir) / name
+        if path.exists():
+            return path
+    return None
 
 
 def load_history(reference_dir: Path | str) -> pd.DataFrame:
     """
     Carga el historial de tarifas (vacío con esquema si no existe).
+
+    Lee el historial vivo o, si todavía no existe, la semilla versionada.
 
     Args:
         reference_dir: Directorio ``data/reference``.
@@ -59,8 +83,8 @@ def load_history(reference_dir: Path | str) -> pd.DataFrame:
     Returns:
         DataFrame ordenado por distribuidora y vigencia.
     """
-    path = history_path(reference_dir)
-    if not path.exists():
+    path = history_source(reference_dir)
+    if path is None:
         return pd.DataFrame(columns=HISTORY_COLUMNS)
     df = pd.read_csv(path, dtype={"vigencia": str, "sha256": str})
     for col in HISTORY_COLUMNS:

@@ -44,7 +44,8 @@ graph LR
 | Cuadros tarifarios descargados | `data/raw/tarifas/` | No | Sí. Se vuelven a descargar si hace falta. |
 | Coeficientes por cultivo | `data/reference/ic_fr.csv` | Sí | **No.** Se edita a mano. |
 | Tarifas vigentes | `data/reference/*_tarifas.json` | Sí | Los viejos sí; **conservar el último**: es el respaldo si las distribuidoras no responden. |
-| Historial de tarifas | `data/reference/tarifas_historial.csv` | Sí | **No.** Es la serie histórica; reconstruirla requiere `--historial`. |
+| Historial de tarifas | `data/reference/tarifas_historial.csv` | No (lo escribe el ETL) | **No.** Es la serie histórica; reconstruirla requiere `--historial`. |
+| Semilla del historial | `data/reference/tarifas_historial.semilla.csv` | Sí | No. Se lee mientras no exista el historial; para actualizarla, copiar el historial encima y commitear. |
 | Cuadros manuales | `data/reference/cuadros_manuales/` | Sí | No, salvo que se quiera dejar de usar ese cuadro. |
 | Resultados | `data/processed/` | No | Sí. Se regeneran con el ETL. |
 | Auditoría | `data/audit/` | No | Sí. Se regeneran con el ETL. |
@@ -57,6 +58,10 @@ graph LR
   reciente.
 - **El historial de tarifas sólo crece**: un mismo documento (mismo
   SHA-256 y distribuidora) no se agrega dos veces.
+- **El historial vivo no va a git.** Si estuviera versionado, cada corrida
+  en el servidor lo modificaría y el deploy no podría traer un commit que
+  también lo cambie. En git va la semilla: una instalación nueva arranca
+  desde ella y la primera corrida escribe el historial vivo.
 - **`processed/` y `audit/` se reemplazan en cada corrida.** Con
   `--estricto` y alertas, no se reemplazan: quedan los de la corrida
   anterior.
