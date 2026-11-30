@@ -81,7 +81,7 @@ anterior (`fallback_previous`); si falla todo el extractor, se usa el
 | `data/processed/biomasa_validos.parquet` | Biomasa, energía y dinero por departamento, cultivo y campaña |
 | `data/processed/potencial_energetico_anual.parquet` | Lo mismo como promedio anual del período de referencia |
 | `data/reference/AAAAMMDDhhmmss_tarifas.json` | Tarifas vigentes por distribuidora |
-| `data/reference/tarifas_historial.csv` | Historial de cuadros tarifarios |
+| `data/reference/tarifas_historial.csv` | Historial de cuadros tarifarios (fuera de git; arranca desde `tarifas_historial.semilla.csv`) |
 | `data/audit/*.parquet` | Descartados, discrepancias entre fuentes y alertas |
 
 Detalle de columnas: [contratos de artefactos](../03_datos/contratos_de_artefactos.md).

@@ -41,7 +41,6 @@ CANDIDATE_BIOMASA = [
 PATH_POTENCIAL = PROJECT_ROOT / "data" / "processed" / "potencial_energetico_anual.parquet"
 PATH_DESCARTADOS = PROJECT_ROOT / "data" / "audit" / "descartados_reconciliacion.parquet"
 PATH_DISCREPANCIAS = PROJECT_ROOT / "data" / "audit" / "discrepancias_cba_vs_magyp.parquet"
-PATH_HISTORIAL = REFERENCE_DIR / "tarifas_historial.csv"
 PATH_ALERTAS = PROJECT_ROOT / "data" / "audit" / "alertas_calidad.parquet"
 
 GEO_PROV = GEO_DIR / "gadm41_ARG_1.json"
@@ -441,7 +440,10 @@ def _load_historial_cached(mtime: float) -> pd.DataFrame:
 
 def load_tarifas_historial() -> pd.DataFrame | None:
     """Historial de cuadros tarifarios (un cuadro pleno por mes)."""
-    mtime = _mtime(PATH_HISTORIAL)
+    from etl.loaders.tariff_history import history_source
+
+    path = history_source(REFERENCE_DIR)
+    mtime = None if path is None else _mtime(path)
     return None if mtime is None else _load_historial_cached(mtime)
 
 

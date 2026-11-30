@@ -5,6 +5,10 @@ data/audit/
 data/raw/
 data/processed/
 
+# --- Historial de tarifas vivo: lo escribe el ETL (en git va la semilla,
+#     data/reference/tarifas_historial.semilla.csv; ver etl/loaders/tariff_history.py)
+data/reference/tarifas_historial.csv
+
 # --- Outputs de análisis ---
 outputs/
 
