@@ -1,6 +1,6 @@
 # SYNGAS-OPTIMIA-HV
 
-> Sistema ETL + dashboard que estima la biomasa residual agrícola de Argentina por departamento, la convierte en energía eléctrica generable con gasificadores APL PP30 (25 kW) y la valoriza en pesos con las tarifas vigentes de 28 distribuidoras eléctricas. Python 3.11, pandas, Parquet/DuckDB, Streamlit, Docker Compose (Ofelia para el cron). Documentación en español.
+> Sistema ETL + dashboard que estima la biomasa residual agrícola de Argentina por departamento, la convierte en energía eléctrica generable con gasificadores APL PP30 (25 kW) y la valoriza en pesos con las tarifas vigentes de 28 distribuidoras eléctricas. Python 3.11, pandas, Parquet/DuckDB, Streamlit, Docker Compose (supercronic para el cron). Documentación en español.
 
 Orden de lectura: introducción → metodología → arquitectura → contratos de datos. El índice docs/README.md describe cada documento. El código es la fuente de verdad; docs/07_historial es histórico (lo marcado [Superado] no aplica). No modificar docs/informes/.
 

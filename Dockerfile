@@ -2,7 +2,8 @@
 # Dockerfile para el pipeline ETL y el dashboard Streamlit
 # =============================================================
 # Una sola imagen sirve para:
-#   - etl_worker / etl_pipeline (CMD por defecto = ETL)
+#   - etl_worker   (command override: supercronic con config/crontab)
+#   - etl_pipeline (CMD por defecto = ETL)
 #   - dashboard   (command override en docker-compose)
 #
 # Dependencias: solo pyproject.toml (PEP 621). No hay requirements.txt.
@@ -43,6 +44,25 @@ RUN useradd -m -u 1000 appuser \
 
 COPY --from=builder /build/wheels /wheels
 RUN pip install --no-cache /wheels/*
+
+# supercronic: cron para contenedores. Corre como proceso principal de
+# etl_worker y pasa la salida del ETL (JSON, una línea por evento) tal cual
+# a "docker logs", en el momento. Reemplaza a Ofelia: ya no hace falta un
+# contenedor aparte con el socket de Docker montado.
+# Versión fija y SHA1 publicados en
+# https://github.com/aptible/supercronic/releases/tag/v0.2.51
+ARG TARGETARCH=amd64
+ARG SUPERCRONIC_VERSION=v0.2.51
+RUN set -eu; \
+    case "${TARGETARCH}" in \
+      amd64) sha1=1692066e350a88ff4d7d6474fe3c7a6c41ec5e89 ;; \
+      arm64) sha1=9d4c2000493215a1898502b2fc2dada3e8ea8c7a ;; \
+      *) echo "arquitectura sin supercronic: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    url="https://github.com/aptible/supercronic/releases/download/${SUPERCRONIC_VERSION}/supercronic-linux-${TARGETARCH}"; \
+    python -c "import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], '/usr/local/bin/supercronic')" "$url"; \
+    echo "${sha1}  /usr/local/bin/supercronic" | sha1sum -c -; \
+    chmod 0755 /usr/local/bin/supercronic
 
 # Código del proyecto (paquete etl + dashboard)
 COPY --chown=appuser:appuser . .

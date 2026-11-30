@@ -27,11 +27,10 @@ Variables de entorno:
 - ``APP_ENV``: entorno (``production``, ``staging``, ``local``).
 - ``LOG_LEVEL``: nivel mínimo de la consola (por defecto ``INFO``).
 - ``LOG_FORMAT``: ``json`` (por defecto) o ``text`` para leer a mano.
-- ``LOG_STREAM``: archivo donde escribe la consola en vez de stdout. En
-  ``etl_worker`` vale ``/proc/1/fd/1``: la salida del proceso principal
-  del contenedor, para que los logs salgan en ``docker logs
-  biomasa_etl_worker`` a medida que ocurren, y no todos juntos dentro del
-  mensaje de Ofelia al terminar la corrida.
+- ``LOG_STREAM``: archivo donde escribe la consola en vez de stdout
+  (opcional). En ``etl_worker`` no hace falta: supercronic corre el ETL
+  como proceso hijo y pasa su salida tal cual a ``docker logs
+  biomasa_etl_worker``, línea por línea.
 """
 
 from __future__ import annotations

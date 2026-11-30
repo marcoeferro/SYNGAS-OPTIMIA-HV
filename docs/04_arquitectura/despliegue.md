@@ -9,8 +9,7 @@
 ```mermaid
 graph LR
     subgraph Host["Máquina con Docker"]
-        SCH["scheduler<br/>(Ofelia)"]
-        W["etl_worker<br/>(permanente)"]
+        W["etl_worker<br/>(supercronic: cron del ETL)"]
         J["etl_pipeline<br/>(ejecución manual)"]
         DASH["dashboard<br/>Streamlit :8501"]
         V1[("./data")]
@@ -18,7 +17,6 @@ graph LR
         V3[("./logs")]
     end
     U[Navegador] -->|HTTP 8501| DASH
-    SCH -->|"ejecuta el ETL según<br/>config/schedule.ini"| W
     W -.lee y escribe.-> V1
     J -.lee y escribe.-> V1
     W -.lee.-> V2
@@ -29,8 +27,7 @@ graph LR
 
 | Servicio | Contenedor | Qué hace |
 |---|---|---|
-| `etl_worker` | `biomasa_etl_worker` | Queda encendido sin hacer nada; el scheduler ejecuta el ETL dentro de él. |
-| `scheduler` | `biomasa_scheduler` | Ofelia: dispara el ETL según `config/schedule.ini`. |
+| `etl_worker` | `biomasa_etl_worker` | supercronic: corre el ETL según `config/crontab` y deja sus logs en `docker logs`. |
 | `dashboard` | `biomasa_dashboard` | Sirve el dashboard en el puerto 8501. Monta `./data` en sólo lectura. |
 | `etl_pipeline` | `biomasa_etl` | Ejecución única del ETL a pedido (perfil `etl`): `docker compose --profile etl run --rm etl_pipeline`. |
 
@@ -44,23 +41,29 @@ graph LR
 
 ## Horario del ETL
 
-Se configura en `config/schedule.ini`, línea `schedule`. El formato de
-Ofelia tiene **seis campos, con los segundos primero**:
+Se configura en `config/crontab` (lo lee supercronic dentro de
+`etl_worker`). Formato cron estándar, **cinco campos**:
 
-```ini
-schedule = 0 0 6 * * 1     ; los lunes a las 06:00 (valor actual)
+```
+0 6 * * 1 python -m etl.pipelines.run_etl --config config/paths.yaml
 ```
 
 | Ejemplo | Significado |
 |---|---|
-| `0 0 6 * * 1` | Los lunes a las 06:00 (valor actual) |
-| `0 0 6 * * *` | Todos los días a las 06:00 |
-| `0 0 */12 * * *` | Cada 12 horas |
-| `0 30 7 * * 1-5` | Lunes a viernes a las 07:30 |
-| `0 0 0 1 * *` | El día 1 de cada mes a medianoche |
+| `0 6 * * 1` | Los lunes a las 06:00 (valor actual) |
+| `0 6 * * *` | Todos los días a las 06:00 |
+| `0 */12 * * *` | Cada 12 horas |
+| `30 7 * * 1-5` | Lunes a viernes a las 07:30 |
+| `0 0 1 * *` | El día 1 de cada mes a medianoche |
 
-La hora es la de la variable `TZ` (por defecto Buenos Aires). Después de
-cambiarlo: `docker compose restart scheduler`.
+La hora es la de la variable `TZ` (por defecto Buenos Aires). Para validar
+el archivo: `docker compose run --rm --no-deps etl_worker supercronic -test
+config/crontab`. Después de cambiarlo: `docker compose restart etl_worker`.
+Si una corrida sigue cuando llega la siguiente, supercronic no las superpone.
+
+Al actualizar un servidor que usaba Ofelia, el contenedor
+`biomasa_scheduler` queda huérfano: `docker compose up -d --build
+--remove-orphans` lo borra.
 
 Las fuentes agrícolas se actualizan pocas veces por mes y las tarifas,
 mensualmente: por eso el ETL corre **una vez por semana**. Una corrida
@@ -117,7 +120,7 @@ variables nuevas). Un aviso que no se puede enviar no hace fallar el ETL;
 queda en el log. Las URL y tokens son secretos: no subir `.env` al
 repositorio.
 
-**Si el ETL directamente no corre** (scheduler detenido, servidor
+**Si el ETL directamente no corre** (`etl_worker` detenido, servidor
 apagado), no hay quién mande el aviso. Para eso, el dashboard muestra un
 cartel en todas las páginas cuando los datos tienen más de
 `DATOS_VIEJOS_HORAS` horas (192 por defecto: una corrida semanal
@@ -143,13 +146,13 @@ proyecto (etiqueta `project=etl-biomasa`) para que no se acumulen.
   ponerlo detrás de un proxy con autenticación (Nginx, Caddy, Traefik) o de
   una VPN. El puerto 8501 se publica solo en `127.0.0.1`, porque Docker
   publica los puertos antes que las reglas de `ufw`.
-- El `scheduler` monta el socket de Docker (`/var/run/docker.sock`) para
-  ejecutar el ETL; es el mecanismo estándar de Ofelia, pero da control
-  sobre Docker a ese contenedor.
+- Ningún contenedor monta el socket de Docker: el cron (supercronic) corre
+  dentro de `etl_worker`, sin privilegios.
 - `etl_worker` y `etl_pipeline` corren sin privilegios (`ETL_UID`, por
   defecto 1000). Antes de actualizar un servidor donde corrían como root,
   ejecutar `sudo chown -R 1000:1000 data logs`.
-- La imagen de Ofelia está fijada en la versión 0.3.22 por digest.
+- supercronic está fijado en la versión 0.2.51 y se verifica su SHA1 al
+  construir la imagen (`Dockerfile`).
 
 ## Dominios necesarios
 
@@ -184,5 +187,5 @@ La imagen es la misma para cualquier proveedor. Opciones:
   Docker Compose.
 - **Servicios gestionados** (Cloud Run, Azure Container Apps, ECS): el
   dashboard como servicio web y el ETL como tarea programada (Cloud
-  Scheduler, EventBridge) en lugar de Ofelia; `data/` en un disco o
+  Scheduler, EventBridge) en lugar de supercronic; `data/` en un disco o
   almacenamiento compartido entre ambos.

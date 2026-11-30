@@ -82,7 +82,7 @@ flowchart LR
 Fórmulas y supuestos: [metodología](docs/02_metodologia/metodologia.md).
 
 **Tecnologías**: Python 3.11 (pandas, httpx, pypdf), Parquet + DuckDB,
-Streamlit + Plotly, Docker Compose con Ofelia (cron), pytest y GitHub
+Streamlit + Plotly, Docker Compose con supercronic (cron), pytest y GitHub
 Actions. Detalle: [arquitectura](docs/04_arquitectura/arquitectura.md).
 
 ---
@@ -129,7 +129,7 @@ Guía completa: [instalación](docs/05_uso/instalacion.md).
 | Recalcular sin descargar | `python -m etl.pipelines.run_etl --skip-extract --skip-tarifas` |
 | No publicar si hay alertas de calidad | `python -m etl.pipelines.run_etl --estricto` |
 | Actualizar sólo tarifas | `python -m etl.extractors.scrape_tarifas` |
-| Cambiar el horario del ETL | Editar `config/schedule.ini` y `docker compose restart scheduler` |
+| Cambiar el horario del ETL | Editar `config/crontab` y `docker compose restart etl_worker` |
 | Actualizar el código | `git pull` y `docker compose up -d --build` |
 | Detener todo | `docker compose down` · `.\scripts\Stop-Stack.ps1` |
 | Tests | `pytest` · `make test` |

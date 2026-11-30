@@ -3,7 +3,8 @@
 # - tests: pytest + errores reales de lint (pyflakes y sintaxis). El resto
 #   del estilo (ruff completo) no bloquea: el repo tiene avisos previos.
 # - imagen: construye la imagen Docker sólo si cambian Dockerfile,
-#   pyproject.toml o .dockerignore (es el paso más largo).
+#   pyproject.toml, .dockerignore o config/crontab (es el paso más largo),
+#   y valida el crontab con el supercronic de la imagen.
 # - automerge: si tests e imagen pasan en un pull request hacia main, lo
 #   mergea (merge commit, como los PR anteriores). Se omite en borradores,
 #   en PR desde forks y en PR con la etiqueta `no-automerge`.
@@ -68,7 +69,7 @@ jobs:
           else
             base="${{ github.event.before }}"
           fi
-          if git diff --quiet "$base" HEAD -- Dockerfile pyproject.toml .dockerignore 2>/dev/null; then
+          if git diff --quiet "$base" HEAD -- Dockerfile pyproject.toml .dockerignore config/crontab 2>/dev/null; then
             echo "construir=false" >> "$GITHUB_OUTPUT"
             echo "Sin cambios en la imagen: se omite el build."
           else
@@ -84,6 +85,7 @@ jobs:
         run: |
           docker run --rm etl-biomasa:ci python -c "import etl.pipelines.run_etl, etl.transformers.data_checks; print('ETL ok')"
           docker run --rm etl-biomasa:ci python -c "import streamlit, dashboard.data_loader; print('dashboard ok')"
+          docker run --rm -v "$PWD/config:/app/config:ro" etl-biomasa:ci supercronic -test /app/config/crontab
 
   automerge:
     needs: [tests, imagen]

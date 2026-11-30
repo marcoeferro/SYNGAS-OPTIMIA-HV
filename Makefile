@@ -39,7 +39,7 @@ help:
 	@echo ""
 	@echo "  Docker"
 	@echo "    docker-build         Construye la imagen del ETL/dashboard"
-	@echo "    docker-up            Levanta worker + scheduler + dashboard"
+	@echo "    docker-up            Levanta worker (con el cron) + dashboard"
 	@echo "    docker-down          Detiene y elimina contenedores"
 	@echo "    docker-logs          Sigue los logs del dashboard"
 	@echo "    docker-etl           Ejecuta el pipeline ETL como job"
@@ -98,7 +98,7 @@ docker-build:
 docker-up:
 	$(DOCKER_COMPOSE) up -d --build
 	@echo "Dashboard:  http://localhost:$(DASHBOARD_PORT)"
-	@echo "Scheduler:  config/schedule.ini (cron ETL)"
+	@echo "Cron ETL:   config/crontab (supercronic en etl_worker)"
 	@echo "Worker ETL: biomasa_etl_worker"
 
 docker-down:
